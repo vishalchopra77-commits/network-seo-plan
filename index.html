@@ -50,7 +50,7 @@ nav.sec .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-w
 nav.sec a{white-space:nowrap;color:var(--muted);text-decoration:none;font-weight:500;font-size:13.5px;padding:6px 10px;border-radius:6px}
 nav.sec .navdd{white-space:nowrap;color:var(--muted);background:none;border:0;cursor:pointer;font:500 13.5px var(--body);padding:6px 10px;border-radius:6px}
 nav.sec .navdd:hover,nav.sec .navdd:focus-visible,nav.sec .navdd[aria-expanded="true"]{background:var(--sunk);color:var(--fg);outline:none}
-.ddmenu{position:fixed;z-index:20;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column}
+.ddmenu{position:fixed;z-index:20;max-height:calc(100vh - 90px);overflow-y:auto;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:flex;flex-direction:column}
 .ddmenu[hidden]{display:none}
 .ddmenu button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:12px;font:500 14px var(--body);color:var(--fg);padding:8px 10px;border-radius:6px}
 .ddmenu button.sub{padding-left:24px;font-size:13px;color:var(--muted)}
@@ -179,13 +179,23 @@ table.cov-t td:nth-child(3){min-width:300px}
 </div></nav>
 <div class="ddmenu" id="dd-menu" role="menu" hidden>
   <button type="button" role="menuitem" data-t="all">All domains <span class="n" data-c="all"></span></button>
-  <button type="button" role="menuitem" data-t="pest">Pest based <span class="n" data-c="pest"></span></button>
-  <button type="button" role="menuitem" class="sub" data-go="canningvale">Canning Vale Pest Control plan</button>
+  <button type="button" role="menuitem" data-t="ants">Ants <span class="n" data-c="ants"></span></button>
   <button type="button" role="menuitem" class="sub" data-go="antplan">Ant Pest Control Perth plan</button>
-  <button type="button" role="menuitem" data-t="location">Location based <span class="n" data-c="location"></span></button>
-  <button type="button" role="menuitem" data-t="termite">Termite based <span class="n" data-c="termite"></span></button>
+  <button type="button" role="menuitem" data-t="bedbugs">Bed Bugs <span class="n" data-c="bedbugs"></span></button>
+  <button type="button" role="menuitem" data-t="bees">Bees <span class="n" data-c="bees"></span></button>
+  <button type="button" role="menuitem" data-t="cockroach">Cockroach <span class="n" data-c="cockroach"></span></button>
+  <button type="button" role="menuitem" data-t="endoflease">End of Lease <span class="n" data-c="endoflease"></span></button>
+  <button type="button" role="menuitem" data-t="fleas">Fleas <span class="n" data-c="fleas"></span></button>
+  <button type="button" role="menuitem" data-t="main">Main Website <span class="n" data-c="main"></span></button>
+  <button type="button" role="menuitem" data-t="rat">Rat <span class="n" data-c="rat"></span></button>
+  <button type="button" role="menuitem" data-t="spiders">Spiders <span class="n" data-c="spiders"></span></button>
+  <button type="button" role="menuitem" data-t="tinsp">Termite Inspection <span class="n" data-c="tinsp"></span></button>
+  <button type="button" role="menuitem" data-t="ttreat">Termite Treatment <span class="n" data-c="ttreat"></span></button>
   <button type="button" role="menuitem" class="sub" data-go="termiteplan">Termite Treatment Perth WA plan</button>
-  <button type="button" role="menuitem" data-t="main">Main site <span class="n" data-c="main"></span></button>
+  <button type="button" role="menuitem" data-t="wasps">Wasps <span class="n" data-c="wasps"></span></button>
+  <button type="button" role="menuitem" data-t="brand">Termite Focused <span class="n" data-c="brand"></span></button>
+  <button type="button" role="menuitem" data-t="location">Location Based <span class="n" data-c="location"></span></button>
+  <button type="button" role="menuitem" class="sub" data-go="canningvale">Canning Vale Pest Control plan</button>
 </div>
 
 <main><div class="wrap">
@@ -196,7 +206,7 @@ table.cov-t td:nth-child(3){min-width:300px}
     <li><b>One primary keyword per domain</b><span>No two sites chase the same main term, so they don't compete with each other.</span></li>
     <li><b>Original content</b><span>No spun or near-duplicate copy, and no pages where only the suburb name changes.</span></li>
     <li><b>Own tracking number</b><span>[phone] belongs to the main brand only.</span></li>
-    <li><b>Honest identity</b><span>Each site says "A service of Ecofriendly Pest Control Perth", Lic 1921, with the real address or service area only.</span></li>
+    <li><b>Own identity</b><span>Each site has its own business name, branding, tracking number and licence details, with its own real address or service area only. No "a service of Ecofriendly Pest Control Perth" line, and no shared logos, photos or reviews.</span></li>
     <li><b>Business Profiles for real locations only</b><span>The main brand and the 14 termite brands have one. Pest-type and location sites rank in organic results.</span></li>
     <li><b>Separate logins</b><span>The main Business Profile is never managed from the same account as any microsite listing.</span></li>
     <li><b>Your OK before live changes</b><span>Covers GHL, Business Profiles, DNS and directories.</span></li>
@@ -210,10 +220,20 @@ table.cov-t td:nth-child(3){min-width:300px}
     <label class="sel">Domain type
       <select id="f-type" aria-label="Domain type">
         <option value="all">All domains</option>
-        <option value="pest">Pest based</option>
-        <option value="location">Location based</option>
-        <option value="termite">Termite based</option>
-        <option value="main">Main site</option>
+        <option value="ants">Ants</option>
+        <option value="bedbugs">Bed Bugs</option>
+        <option value="bees">Bees</option>
+        <option value="cockroach">Cockroach</option>
+        <option value="endoflease">End of Lease</option>
+        <option value="fleas">Fleas</option>
+        <option value="main">Main Website</option>
+        <option value="rat">Rat</option>
+        <option value="spiders">Spiders</option>
+        <option value="tinsp">Termite Inspection</option>
+        <option value="ttreat">Termite Treatment</option>
+        <option value="wasps">Wasps</option>
+        <option value="brand">Termite Focused</option>
+        <option value="location">Location Based</option>
       </select></label>
     <label class="toggle"><input type="checkbox" id="f-issues"> Issues only</label>
     <label class="toggle"><input type="checkbox" id="f-live"> GHL live only</label>
@@ -458,7 +478,7 @@ Sticky bottom: [● Chat 24/7]  [📞 Call Now]  [Get Quote]
 <h3>Phone audit and recommendation</h3>
 <div class="tablebox"><table><thead><tr><th>Where</th><th>Number</th></tr></thead><tbody><tr><td>Header / meta</td><td>[phone]</td></tr><tr><td>Another <code>tel:</code> link</td><td>[phone] (the Applecross site's number in the sheet)</td></tr><tr><td>Another <code>tel:</code> link</td><td>[phone] (the mice/rat sites' number in the sheet)</td></tr><tr><td>Sheet</td><td>[phone] (the main brand)</td></tr></tbody></table></div>
 <p><b>Recommendation:</b></p>
-<ul><li>Use <b>one</b> GHL tracking number for this site, probably [phone] if it's a GHL number [VERIFY], in every <code>tel:</code> link, the header, the footer and the schema.</li><li>Remove the other three.</li><li>If the work is done by Ecofriendly Pest Control Perth, say so on <code>/about</code> and in the footer ("Ant Pest Control Perth is a service of Ecofriendly Pest Control Perth"). The tracking number then attributes calls, while the business identity stays clear [VERIFY the relationship].</li></ul>
+<ul><li>Use <b>one</b> GHL tracking number for this site, probably [phone] if it's a GHL number [VERIFY], in every <code>tel:</code> link, the header, the footer and the schema.</li><li>Remove the other three.</li><li>Ant Pest Control Perth has its own identity: its own name, number, licence details and branding on <code>/about</code> and in the footer. No "service of Ecofriendly" line.</li></ul>
 <h3>GHL requirements</h3>
 <div class="tablebox"><table><thead><tr><th>Need</th><th>How</th><th>Source</th></tr></thead><tbody><tr><td>301 redirects</td><td>Settings → Domains &amp; URL Redirects</td><td><a href="https://help.gohighlevel.com/support/solutions/articles/48001202713-how-to-setup-301-url-redirects" target="_blank" rel="noopener">GHL: 301 URL redirects</a> [VERIFIED article exists]</td></tr><tr><td>Clean URLs, titles, meta, social image</td><td>Page settings → SEO meta</td><td><a href="https://help.gohighlevel.com/support/solutions/articles/155000001633-websites-overview" target="_blank" rel="noopener">GHL Websites overview</a></td></tr><tr><td>Canonicals, schema</td><td>GHL canonical setting; Website Builder Schema or head code</td><td><a href="https://help.gohighlevel.com/support/solutions/48000449581" target="_blank" rel="noopener">GHL Sites knowledge base</a></td></tr><tr><td>Sitemap</td><td>Regenerate after publishing; check it isn't empty</td><td>[VERIFY in the account]; <a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap" target="_blank" rel="noopener">Google: sitemaps</a></td></tr><tr><td>robots.txt</td><td>Add a <code>Sitemap:</code> line. Allow Googlebot and <b>OAI-SearchBot</b> (for ChatGPT Search). GPTBot (training) is a separate yes/no</td><td><a href="https://platform.openai.com/docs/bots" target="_blank" rel="noopener">OpenAI crawlers</a></td></tr><tr><td>Mobile dropdowns</td><td>Test that sub-menus open by tap and their links work</td><td>Manual test</td></tr><tr><td>Custom 404 page</td><td>Settings → Domains &amp; URL Redirects</td><td><a href="https://help.gohighlevel.com/support/solutions/articles/48001239647-how-to-create-a-customizable-404-error-page" target="_blank" rel="noopener">GHL: custom 404</a></td></tr><tr><td>Tracking</td><td>Head code: GA4 with <code>click_to_call</code>, <code>chat_open</code>, <code>generate_lead</code></td><td><a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events" target="_blank" rel="noopener">GA4 events</a></td></tr><tr><td>Crawlable text</td><td>Key facts as text, not images; FAQ answers visible in the page source</td><td>View source / URL Inspection</td></tr><tr><td>Speed and accessibility</td><td>The current homepage HTML is <b>about 1.2 MB</b>, so trim it. Aim for LCP &lt;2.5 s, CLS &lt;0.1, colour contrast and alt text</td><td><a href="https://web.dev/articles/vitals" target="_blank" rel="noopener">web.dev Core Web Vitals</a>, PageSpeed Insights</td></tr></tbody></table></div>
 <p><b>Not needed:</b> llms.txt or special AI schema (<a href="https://developers.google.com/search/docs/appearance/ai-features" target="_blank" rel="noopener">Google: AI features</a>).</p>
@@ -766,7 +786,7 @@ Sticky bottom: [● Chat 24/7]  [📞 Call Now]  [Get Quote]
     <div class="card"><h3>Tracking</h3><ul>
       <li>Search Console domain property verified by DNS, sitemap submitted</li><li>GA4 property under one shared account</li><li>Key events: call click, form submit, quote booked</li><li>Unique tracking number in GHL</li><li>Form routes to the right pipeline</li></ul></div>
     <div class="card"><h3>On-page</h3><ul>
-      <li>Unique title (≤60 characters) and meta description (≤155)</li><li>One H1 with the primary keyword</li><li>Service, Organization and FAQ schema</li><li>Internal links between home, services and suburbs, plus one to the main site</li><li>Trust block: Lic 1921, since 2012, reviews</li></ul></div>
+      <li>Unique title (≤60 characters) and meta description (≤155)</li><li>One H1 with the primary keyword</li><li>Service, Organization and FAQ schema</li><li>Internal links between home, services and suburbs (no link to the main site)</li><li>Trust block: the site's own licence details, years in business and reviews</li></ul></div>
     <div class="card"><h3>Content</h3><ul>
       <li>Original copy that passes a plagiarism check against the network</li><li>Real photos (FLIR, customer jobs, termite images)</li><li>"From" prices or a clear quote process</li></ul></div>
   </div>
@@ -912,8 +932,8 @@ const D=[
 const isIssue=r=>r[5].length>0;
 document.getElementById("t-flags").textContent=D.filter(isIssue).length;
 const ticks=document.querySelector(".ticks");for(let i=1;i<=20;i++){const s=document.createElement("span");s.textContent=(i%2?i:"");ticks.appendChild(s)}
-const TYPE=r=>r[1]==="canningvalepestcontrol.com.au"?"pest":(r[0]==="brand"||r[0]==="termite")?"termite":r[0];
-const TN={pest:"Pest based",location:"Location based",termite:"Termite based",main:"Main"};
+const TYPE=r=>{const d=r[1];if(r[0]==="brand"||r[0]==="location"||r[0]==="main")return r[0];if(r[0]==="termite")return /inspection/.test(d)?"tinsp":"ttreat";if(/^ant/.test(d))return"ants";if(/^bedbug/.test(d))return"bedbugs";if(/^bee/.test(d))return"bees";if(/^cockroach/.test(d))return"cockroach";if(/^endoflease/.test(d))return"endoflease";if(/^flea/.test(d))return"fleas";if(/rodent|^rat|^mice|^mouse/.test(d))return"rat";if(/^spider/.test(d))return"spiders";if(/^wasp/.test(d))return"wasps";return r[0]};
+const TN={ants:"Ants",bedbugs:"Bed Bugs",bees:"Bees",cockroach:"Cockroach",endoflease:"End of Lease",fleas:"Fleas",main:"Main Website",rat:"Rat",spiders:"Spiders",tinsp:"Termite Inspection",ttreat:"Termite Treatment",wasps:"Wasps",brand:"Termite Focused",location:"Location Based"};
 let g="all";const rows=document.getElementById("rows"),cnt=document.getElementById("count");
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function render(){
