@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Three-Site Build Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, sticky site switcher, each site = gates 1–5 + launch, shared rules first */
+:root{
+  --bg:#f6f8f7; --panel:#ffffff; --fg:#17211d; --muted:#5b6862; --line:#dbe3df;
+  --accent:#1f6b4f; --accent-soft:#e3f1ea;
+  --ant:#b5651d; --ant-soft:#f8ecdf;
+  --loc:#1d6f8a; --loc-soft:#e1f0f5;
+  --ter:#8a3b2e; --ter-soft:#f6e6e2;
+  --ok:#1f7a45; --warn:#9a6a00; --warn-soft:#fbf1d6; --bad:#b03a2e;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Public Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111715; --panel:#18201d; --fg:#e4ece8; --muted:#9aa9a2; --line:#2c3833;
+  --accent:#6fcf9f; --accent-soft:#1c3329;
+  --ant:#e7a15c; --ant-soft:#33261a; --loc:#6cc3df; --loc-soft:#172e36; --ter:#e58a78; --ter-soft:#36201c;
+  --ok:#6fcf9f; --warn:#e8c062; --warn-soft:#33290f; --bad:#f08a7e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111715; --panel:#18201d; --fg:#e4ece8; --muted:#9aa9a2; --line:#2c3833;
+  --accent:#6fcf9f; --accent-soft:#1c3329;
+  --ant:#e7a15c; --ant-soft:#33261a; --loc:#6cc3df; --loc-soft:#172e36; --ter:#e58a78; --ter-soft:#36201c;
+  --ok:#6fcf9f; --warn:#e8c062; --warn-soft:#33290f; --bad:#f08a7e; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--body)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2.1rem;letter-spacing:-.01em}
+h2{font-size:1.55rem;margin-top:8px}
+h3{font-size:1.15rem;margin-top:26px;margin-bottom:8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h4{font-size:1rem;margin:16px 0 6px}
+p{margin:6px 0;max-width:75ch}
+ul{margin:6px 0;padding-left:20px} li{margin:3px 0}
+code,.mono{font-family:var(--mono);font-size:.86em}
+a{color:var(--accent)}
+.lede{color:var(--muted);max-width:75ch}
+.meta{font-size:.85rem;color:var(--muted)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.sw{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:18px 0 8px;padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}
+nav.sw a{text-decoration:none;font:600 .85rem var(--body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--fg);background:var(--panel)}
+nav.sw a:hover,nav.sw a:focus-visible{border-color:var(--accent);outline:none}
+nav.sw a .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+section.site{margin-top:44px;padding-top:8px;scroll-margin-top:70px}
+.shared{scroll-margin-top:70px}
+.eyebrow{font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.site-head{border-left:5px solid var(--c);padding:6px 0 6px 16px;margin-bottom:14px}
+.site-head .eyebrow{color:var(--c)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.fact b{display:block;font:600 .72rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fact span{font-weight:600;overflow-wrap:anywhere}
+.gate{font:600 .7rem var(--mono);padding:2px 8px;border-radius:4px;background:var(--c-soft,var(--accent-soft));color:var(--c,var(--accent));letter-spacing:.03em}
+.tw{overflow-x:auto;margin:8px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .74rem var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--bg);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td code{white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols>div{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+@media (max-width:720px){.cols{grid-template-columns:1fr} h1{font-size:1.7rem}}
+.tag{font:600 .68rem var(--mono);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.v{background:var(--accent-soft);color:var(--ok)} .i{background:var(--loc-soft);color:var(--loc)} .q{background:var(--warn-soft);color:var(--warn)}
+.call{background:var(--warn-soft);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;margin:10px 0}
+.call b:first-child{color:var(--warn)}
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+.pipe div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.pipe b{display:block;font:600 .7rem var(--mono);color:var(--accent)}
+.pipe span{font-weight:600;font-size:.9rem}
+.pipe p{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+@media (max-width:860px){.pipe{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:480px){.pipe{grid-template-columns:repeat(2,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips span{font-size:.8rem;padding:2px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.chips span.b1{border-color:var(--c);color:var(--c);font-weight:600}
+.tl td:first-child{white-space:nowrap;font-weight:600}
+.sw-ant{--c:var(--ant);--c-soft:var(--ant-soft)} .sw-loc{--c:var(--loc);--c-soft:var(--loc-soft)} .sw-ter{--c:var(--ter);--c-soft:var(--ter-soft)}
+.pill{display:inline-block;font:600 .7rem var(--body);padding:1px 7px;border-radius:999px;color:#fff;white-space:nowrap}
+.pill.ant{background:var(--ant)} .pill.loc{background:var(--loc)} .pill.ter{background:var(--ter)}
+:root[data-theme="dark"] .pill, :root:not([data-theme="light"]) .pill{color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill{color:#111715}}
+:root[data-theme="dark"] .pill{color:#111715}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<p class="meta"><a href="./">← Back to the network plan</a></p>
+<p class="eyebrow">Ecofriendly network · 30 Nov 2026 · planning only, no live changes</p>
+<h1>Three-site build roadmap</h1>
+<p class="lede">One site from each group, built with the Microsite Blueprint's 5-gate pipeline and filled with everything already in the network SEO plan: the keyword reports, your sheet keywords, area and suburb lists, live-site findings and your standing decisions. Where the blueprint and your own templates disagree, your templates win; each conflict is listed below.</p>
+<p class="meta">Labels: <span class="tag v">VERIFIED</span> from research or a live check · <span class="tag i">INFERRED</span> my recommendation · <span class="tag q">VERIFY</span> needs your input or real data. No search volumes here are invented; blanks mean no data.</p>
+
+<nav class="sw" aria-label="Jump to">
+  <a href="#shared"><span class="dot" style="background:var(--accent)"></span>How we build</a>
+  <a href="#ant"><span class="dot" style="background:var(--ant)"></span>antpestcontrolperth</a>
+  <a href="#loc"><span class="dot" style="background:var(--loc)"></span>applecrosspestcontrol</a>
+  <a href="#ter"><span class="dot" style="background:var(--ter)"></span>termiteinspectionperthwa</a>
+  <a href="#timeline"><span class="dot" style="background:var(--fg)"></span>Timeline</a>
+  <a href="#decisions"><span class="dot" style="background:var(--warn)"></span>Your decisions</a>
+</nav>
+
+<!-- ================= SHARED ================= -->
+<section class="shared" id="shared">
+<h2>How we build all three</h2>
+<div class="tw"><table>
+<thead><tr><th>Group</th><th>Site picked</th><th>Why this one</th><th>Template</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><span class="pill ant">Pest</span></td><td><code>antpestcontrolperth.com.au</code></td><td>First pest group (Ants), and the only ant domain meant to rank. The other two ant domains are Ads-only, noindex.</td><td><code>pest-based-domain-template.md</code> + existing ant plan</td><td>GHL live <span class="tag v">VERIFIED</span></td></tr>
+<tr><td><span class="pill loc">Location</span></td><td><code>applecrosspestcontrol.com.au</code></td><td>First row in the location group</td><td><code>location-based-domain-template.md</code></td><td>GHL live <span class="tag v">VERIFIED</span></td></tr>
+<tr><td><span class="pill ter">Termite</span></td><td><code>termiteinspectionperthwa.com.au</code></td><td>First termite row, already flagged as the termite pilot</td><td><code>termite-based-domain-template.md</code></td><td>GHL live <span class="tag v">VERIFIED</span></td></tr>
+</tbody></table></div>
+
+<h3>The blueprint pipeline, as we'll run it</h3>
+<div class="pipe">
+  <div><b>GATE 1</b><span>Research</span><p>Keyword report, SERP, Maps, PAA. Reuse the 30 Nov reports.</p></div>
+  <div><b>GATE 2</b><span>Plan</span><p>Positioning, sitemap, one keyword owner per page.</p></div>
+  <div><b>GATE 3</b><span>Structure</span><p>URL, title, H1, schema, links per page.</p></div>
+  <div><b>GATE 4</b><span>Copy</span><p>Briefs, word counts, batches, guardrails, real proof.</p></div>
+  <div><b>GATE 5</b><span>Build</span><p>Build in GHL. Drafts stay noindex until checked.</p></div>
+  <div><b>LAUNCH</b><span>Index &amp; cook</span><p>Checklist, sitemap, profiles, then 3–6 months.</p></div>
+</div>
+<p class="meta">Gate 5 happens in GHL AI Studio: the blueprint's pages, copy and structure go in as prompts and content, not as HTML files. Each gate ends with your OK before the next starts, as the blueprint intends. Outputs go into <code>Microsite Blueprint/output/&lt;slug&gt;/01-research.md … 03-structure.md</code> and a line in <code>wiki/log.md</code>.</p>
+
+<h3>Where the blueprint and your rules disagree</h3>
+<div class="tw"><table>
+<thead><tr><th>Topic</th><th>Blueprint says</th><th>We do</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Location pages</td><td>20–30 templated pages, same content with the place swapped</td><td>All 26 areas (pest, termite) or the 20 nearest suburbs (Applecross) at launch, each with original copy</td><td>Your templates. Doorway guardrails: a real job, photo and review per page, at most about 30% shared text</td></tr>
+<tr><td>Business identity</td><td>Invented brand, persona and team</td><td>Each site has its own real identity. No "service of Ecofriendly", no the main site's licence number, no link to the main site</td><td>Own-identity rule. Nothing invented: names, reviews and licences must be real <span class="tag q">VERIFY</span></td></tr>
+<tr><td>Build tool</td><td>Static HTML from <code>build.py</code>, every URL ends in <code>.html</code></td><td>Blueprint writes the plan and copy, then <b>GHL AI Studio</b> builds the site. Clean URLs without <code>.html</code></td><td>Your decision (30 Nov). AI Studio builds from prompts and publishes to your domain inside GHL, so forms, tracking numbers and chat stay in one place</td></tr>
+<tr><td>Google Business Profile</td><td>Build profiles in week one</td><td>Citations with the same name, real address and phone everywhere. A new GBP only for a real, staffed address, and only with your OK</td><td>Your templates. You create any accounts; I can prepare the details sheet</td></tr>
+<tr><td>Interlinking</td><td>Don't interlink your own sites</td><td>Same. No links between network sites</td><td>Agrees with your rules</td></tr>
+<tr><td>Legal pages</td><td>8 supporting pages, including Referral Marketing Disclosure</td><td>The blueprint's own templates for Privacy (Privacy Act 1988 / APPs), Terms, Disclaimer, Complaints and Accessibility. Meet the Team with the technician's licence. Careers only if you're hiring. Drop Referral Disclosure</td><td>You do the work yourselves, so there's no lead-selling to disclose <span class="tag i">INFERRED</span>. Have the legal text reviewed <span class="tag q">VERIFY</span></td></tr>
+<tr><td>Old domain notes</td><td>(21 Nov notes) show the Ecofriendly name, or 301 to the main site</td><td>Build each as its own brand</td><td>Your later correction: each website has its own identity</td></tr>
+</tbody></table></div>
+
+<h3>Your answers (30 Nov)</h3>
+<div class="tw"><table>
+<thead><tr><th>Question</th><th>Your answer</th><th>What it means for the build</th></tr></thead>
+<tbody>
+<tr><td>Business name</td><td>A trading name for each site, registered to your ABN</td><td>The name goes in the header, footer, About page, schema and every directory listing. Each site needs its name registered before launch <span class="tag q">VERIFY</span></td></tr>
+<tr><td>Address</td><td>A real address for each site</td><td>Shown on the Contact page, in the footer, in <code>LocalBusiness</code> schema and in directories, exactly the same everywhere. It must be a place the business really operates from</td></tr>
+<tr><td>Credentials</td><td>The WA licence of the technician who does that site's work</td><td>A Meet the Team page with the technician's first name, photo and licence number. Never the main site's licence number</td></tr>
+<tr><td>Lead tools</td><td>GHL call tracking, GHL Voice AI agent, 24/7 chat</td><td>One tracking number per site. The Voice AI agent answers missed and after-hours calls. The "Chat 24/7" button is fine because the chat really is answered at all hours</td></tr>
+<tr><td>Applecross services</td><td>A page for every service the main Ecofriendly site offers</td><td>9 service pages. That's more than the blueprint's limit of 6, so each page needs its own Applecross content: local jobs, photos and questions</td></tr>
+<tr><td>Keyword ownership</td><td>Each site targets the keyword in its own domain name</td><td>termiteinspectionperthwa targets "termite inspection perth"; termitecontrolperthwa targets "termite control perth". That site's <code>/termite-inspection-perth</code> page gets re-aimed later</td></tr>
+<tr><td>Prices</td><td>No prices on the sites</td><td>Cost pages explain what affects the price and push to a free quote. They'll do less well for "cost" searches</td></tr>
+<tr><td>Legal pages</td><td>Blueprint templates</td><td>Use the blueprint's Privacy, Terms, Disclaimer, Complaints and Accessibility pages, which are already written for Australia. Change the name and address, and remove the lines about price ranges</td></tr>
+
+<tr><td>Reviews</td><td>A Facebook page for each site</td><td>Each site's own Facebook page collects recommendations. GHL texts the customer a link after each job. Real reviews are shown on the site with the customer's first name and suburb. The Facebook page also goes in the <code>sameAs</code> list</td></tr>
+<tr><td>Insurance</td><td>Show it, with the amount</td><td>"Fully insured: $[amount] public liability" in the trust strip, footer and About page <span class="tag q">VERIFY amount</span></td></tr>
+<tr><td>Experience</td><td>The technician's years</td><td>"Our technician has [X]+ years' experience" on the homepage, About and Meet the Team pages. Not the trading name's age <span class="tag q">VERIFY years</span></td></tr>
+<tr><td>Address and Google profile</td><td>If a site has a Google Business Profile, use its address. If not, use the planned address until the profile is made, then update it</td><td>When the address changes, update it everywhere on the same day: the site footer and Contact page, schema, Facebook and every directory profile. Which of the three already has a profile <span class="tag q">VERIFY</span></td></tr>
+<tr><td>Tracking</td><td>GHL + Google Analytics (GA4) + Google Search Console</td><td>GHL counts calls, forms, chats and Voice AI leads. GA4 on every page shows which pages bring visitors, with form submits and call clicks set up as conversions. Search Console shows the Google searches each page appears for, its clicks and position, and any indexing problems. Use one Domain property per site, so it also covers the blog subdomain, and link it to GA4</td></tr>
+</tbody></table></div>
+
+<h3>Rules every page follows</h3>
+<div class="cols">
+<div>
+<h4>On-page (blueprint + your templates)</h4>
+<ul>
+<li>Title pattern <code>{Service} in {Place} | {Brand}</code>, 60 characters or fewer. One H1.</li>
+<li>Homepage owns the core keyword cluster. Each other page owns one intent.</li>
+<li>JSON-LD: <code>LocalBusiness</code> (the site's real address and service area), <code>Service</code> with <code>areaServed</code>, <code>FAQPage</code> where there's an FAQ. No <code>AggregateRating</code>.</li>
+<li>Canonical on every page, sitemap.xml and robots.txt filled in.</li>
+<li>en-AU spelling, AUD, phone as <code>(08) xxxx xxxx</code>.</li>
+<li>Images in webp, real job photos with descriptive alt text.</li>
+</ul>
+</div>
+<div>
+<h4>Conversion (your templates)</h4>
+<ul>
+<li>Mobile bottom bar: <b>Chat 24/7 · Call Now · Get Quote</b>.</li>
+<li>One tracking number per site, the same everywhere on it.</li>
+<li>One CTA per main section. The quote form is short, with a hidden <code>page</code> field for reporting.</li>
+<li>Response promise and hours only if true <span class="tag q">VERIFY</span>.</li>
+<li>GHL Voice AI agent answers missed and after-hours calls.</li>
+<li>Reviews: real, attributed, only ones for this business.</li>
+</ul>
+</div>
+</div>
+<h3>Building in GHL AI Studio</h3>
+<p>AI Studio is HighLevel's prompt-based website builder. It creates multi-page sites, publishes them to a custom domain, and has SEO settings for titles, descriptions, share previews and a sitemap <span class="tag v">VERIFIED</span> (HighLevel help: "AI Studio in HighLevel").</p>
+<div class="cols">
+<div>
+<h4>How we use it</h4>
+<ul>
+<li>One AI Studio project per website. Feed it the Gate 2–4 work page by page: the sitemap, URL, title, H1 and the finished copy.</li>
+<li>Use the blueprint copy as written. Don't let AI Studio rewrite it or make up facts, reviews, prices or licences.</li>
+<li>Use real job photos. Don't use AI-generated images of jobs, staff or vans.</li>
+<li>Connect forms and the calendar to GHL, and use one tracking number per site.</li>
+<li>Turn SEO on. Set the primary URL (www or no www) so the other version redirects to it.</li>
+</ul>
+</div>
+<div>
+<h4>Check before you switch the domain over <span class="tag q">VERIFY</span></h4>
+<ul>
+<li>Every page has its own title, meta description and one H1.</li>
+<li>JSON-LD schema (LocalBusiness, Service, FAQPage) can be added to each page. If not, add it as custom code.</li>
+<li>URLs match the plan, and pages that rank now (ant <code>/contact</code>, <code>/about</code>) keep the same address.</li>
+<li>301s for anything retired: ant <code>/home</code> and <code>/blog-page</code>, plus any old page that has no match on the new site.</li>
+<li>Pages show their text without needing JavaScript to run (check with Google's URL Inspection tool).</li>
+<li>The sitemap lists every page. Submit it in Search Console.</li>
+</ul>
+</div>
+</div>
+<div class="call"><b>Note:</b> an AI Studio project can't be moved into the standard Sites or Funnels builders later <span class="tag v">VERIFIED</span>. Build the first site, run the checks above, and only then repeat it on the next site.</div>
+
+<h3>Blog on a subdomain</h3>
+<p><b>Is it OK? Yes, with a trade-off.</b> GHL blogs attach to a Sites website or funnel. The AI Studio project will take the main domain, so a blog on <code>blog.[domain].com.au</code> in the standard Sites builder is the workable setup <span class="tag i">INFERRED</span>. Post URLs look like <code>blog.[domain].com.au/b/[post]</code>.</p>
+<div class="tw"><table>
+<thead><tr><th></th><th>Blog on a subdomain (your plan)</th><th>Blog in a folder (/blog)</th></tr></thead>
+<tbody>
+<tr><td>How Google sees it</td><td>Often treated as a separate site. Links and trust the blog earns help the main site less</td><td>Part of the main site. Everything it earns helps the service and suburb pages</td></tr>
+<tr><td>Works with AI Studio + GHL Blogs</td><td>Yes</td><td>Only if GHL can serve a Sites blog under a folder of an AI Studio domain <span class="tag q">VERIFY</span></td></tr>
+<tr><td>Fit for these sites</td><td>Fine. The service and suburb pages win the leads; the blog is a supporting extra</td><td>Better, if GHL allows it</td></tr>
+</tbody></table></div>
+<h4>Rules for the subdomain blogs</h4>
+<ul>
+<li><b>Same brand:</b> the same logo, name, phone number and menu as the main site, so it reads as one business. Each blog belongs to its own site only.</li>
+<li><b>Link both ways:</b> a "Blog" or "Tips" link in the main site's menu or footer. Every post links to 1–2 matching service or suburb pages on its main site.</li>
+<li><b>Never link to other network sites</b> from a blog, the same rule as the main sites.</li>
+<li><b>SEO for each post:</b> SEO title, description, cover image alt text and a canonical URL pointing at the post itself. GHL offers all of these per post <span class="tag v">VERIFIED</span>.</li>
+<li><b>Search Console:</b> one Domain property per site covers the main site and the blog. Submit the blog's sitemap too.</li>
+<li><b>Timing:</b> not at launch. Start 2–3 months after the main site, with 2 posts a month.</li>
+<li><b>Topics we already have:</b> ant: indoor ants, Amdro bait vs a professional treatment, what gets rid of ants indoors. Termite: how often to inspect, signs of termites, what an inspection report shows. Applecross: seasonal pest guides for the river suburbs.</li>
+</ul>
+
+<h3 id="eeat">Trust, E-E-A-T and AI search: added 30 Nov</h3>
+<p>These come from the parts of the blueprint we hadn't used yet, Google's E-E-A-T guidance (experience, expertise, authority, trust) and what AI search tools such as ChatGPT, Copilot and Google's AI Overviews need. They apply to all three sites.</p>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Item</th><th>What goes on the site</th><th>Source</th><th>Gate</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>Review source</td><td>Each site's own Facebook page (your answer), plus an automatic review request by text after every job in GHL. Real reviews then go on the homepage, service and suburb pages</td><td>E-E-A-T: trust</td><td>2</td></tr>
+<tr><td class="n">2</td><td>Author and credential box</td><td>On service, cost and advice pages and blog posts: "Written / checked by [technician], WA licence [number]", linking to Meet the Team. <code>Person</code> schema for the technician</td><td>Blueprint gap; E-E-A-T: expertise</td><td>3</td></tr>
+<tr><td class="n">3</td><td>Trust strip</td><td>Near the top of the homepage and in the footer: ABN, WA licence, public liability insurance with the amount, and the technician's years of experience</td><td>E-E-A-T: trust; AU buyers look for the ABN</td><td>3</td></tr>
+<tr><td class="n">4</td><td>Week-one profiles and <code>sameAs</code></td><td>About 15 profiles with the exact same name, address and phone: a Facebook page, a YouTube channel with one 60-second job video, one press release, and Australian directories. Every live profile URL goes in the <code>sameAs</code> list in <code>LocalBusiness</code> schema. No Web 2.0 blogs</td><td>Blueprint: publishing and launch</td><td>Launch</td></tr>
+<tr><td class="n">5</td><td>Bing Webmaster Tools and IndexNow</td><td>Submit each site and its sitemap to Bing as well as Google. ChatGPT and Copilot search through Bing's index</td><td>AI search</td><td>Launch</td></tr>
+<tr><td class="n">6</td><td>Recent jobs block</td><td>3–4 real jobs on the homepage and each service page: suburb, problem, what was done, a photo. Updated as new jobs come in</td><td>E-E-A-T: experience</td><td>4</td></tr>
+<tr><td class="n">7</td><td>Answer-first writing</td><td>Under each question heading, a 40–60 word direct answer first, then the detail. FAQ answers written the same way</td><td>AI search: AI tools quote short, direct answers</td><td>4</td></tr>
+<tr><td class="n">8</td><td>Safety information page</td><td><code>/pest-treatment-safety</code>: products used (APVMA registered), safety for children and pets, re-entry times, what to do before and after a treatment. Linked from every service page</td><td>E-E-A-T: trust (treatments in people's homes)</td><td>2–4</td></tr>
+<tr><td class="n">9</td><td>Breadcrumbs</td><td>Home › Service Areas › [Area or Suburb], and Home › Services › [Service], with <code>BreadcrumbList</code> schema</td><td>Blueprint gap</td><td>3</td></tr>
+<tr><td class="n">10</td><td>"Last updated" dates</td><td>On cost, safety, advice and blog pages, with <code>dateModified</code> in schema. Update them when the content really changes</td><td>AI search and freshness</td><td>4</td></tr>
+<tr><td class="n">11</td><td>AI crawler access</td><td>Check that AI Studio's robots.txt allows Googlebot, Bingbot, OAI-SearchBot (ChatGPT) and PerplexityBot</td><td>AI search</td><td>5</td></tr>
+<tr><td class="n">12</td><td>Tracking and measurement</td><td>GHL + Google Analytics (GA4) on every page, plus Google Search Console; calls, forms, chats and Voice AI leads counted as conversions; a 30/60/90-day check after launch on rankings, calls and forms by page</td><td>Your location template</td><td>5 + after launch</td></tr>
+<tr><td class="n">13</td><td>"What affects the price" table</td><td>Replaces the blueprint's cost-guide table on service pages, since there are no prices: the factor, why it matters, how we check it</td><td>Blueprint page template, adjusted for your no-prices decision</td><td>3–4</td></tr>
+<tr><td class="n">14</td><td>Speed check</td><td>Mobile speed test (Core Web Vitals) on the homepage, a service page and a suburb page before the domain switches over</td><td>Google page experience</td><td>5</td></tr>
+</tbody></table></div>
+<div class="call"><b>Google Business Profiles (your answer):</b> a site with a profile uses that profile's address. A site without one uses its planned address until the profile is made, then the address is updated everywhere on the same day. Wait to build the directory profiles until each site's final address is known, so they don't all need changing later <span class="tag i">INFERRED</span>.</div>
+
+</section>
+
+<!-- ================= ANT ================= -->
+<section class="site sw-ant" id="ant">
+<div class="site-head"><p class="eyebrow">Pest-based site · Ants</p><h2>antpestcontrolperth.com.au</h2></div>
+<p>A specialist ant site for all of Perth. It's live already, so this is a <b>rebuild and fix</b>, not a new site. It reuses the full ant plan (<code>domains/antpestcontrolperth-plan.md</code>) and the 30 Nov ant keyword report.</p>
+<div class="facts">
+<div class="fact"><b>Primary keyword</b><span>ant pest control perth</span></div>
+<div class="fact"><b>Tracking number</b><span>[phone]</span></div>
+<div class="fact"><b>Pages at launch</b><span>about 43</span></div>
+<div class="fact"><b>Search peak</b><span>March (260 / 390 grouped)</span></div>
+<div class="fact"><b>All live by</b><span>31 Jan 2027</span></div>
+</div>
+
+<h3><span class="gate">GATE 1</span> Research: what we have, what's missing</h3>
+<div class="cols">
+<div><h4>Have <span class="tag v">VERIFIED</span></h4><ul>
+<li>"ant pest control perth" 70/mo. Treatment, exterminator, control and "pest control ants perth" grouped at 140.</li>
+<li>Near-me terms 30 / 30 / 10 / 10. "ant removal perth" 10.</li>
+<li>Cost terms, indoor and outdoor questions (pavers, driveway, kitchen), species (coastal brown, black).</li>
+<li>About 20 sheet keywords at 10–100 (sugar ants, argentine ants, tiny ants, ants in lawn…).</li>
+<li>Rival <b>antspestcontrolperth.com.au</b> ("Ants Pest Control Perth", GBP in Dianella) ranks #1.</li>
+</ul></div>
+<div><h4>Missing <span class="tag q">VERIFY</span></h4><ul>
+<li>Ant jobs, photos and reviews by area (aggregate only) to prove each area page.</li>
+<li>The real brand name for this site. The current one borrows the rival's "Ants Pest Control".</li>
+<li>Products and methods you actually use, for the treatment section.</li>
+</ul></div>
+</div>
+
+<h3><span class="gate">GATE 2</span> Plan: sitemap and keyword owners</h3>
+<p><b>Positioning:</b> Perth's ant specialist, one pest done properly. Not a general pest company. <span class="tag i">INFERRED</span> Brand must be clearly different from the Dianella rival so customers and Google don't confuse them.</p>
+<div class="tw"><table>
+<thead><tr><th>Page</th><th>Owns</th><th>Volume</th><th>Also covers</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>ant pest control perth</td><td class="n">70</td><td>ant control / treatment / exterminator perth, pest control ants perth (140 grouped); near-me terms; ant removal; outdoor, pavers, driveway, kitchen FAQs; coastal brown and black ant sections; reviews</td></tr>
+<tr><td><code>/ant-pest-control-cost</code></td><td>ant pest control perth cost</td><td class="n">—</td><td>ant pest control prices perth, ant exterminator cost perth. No prices: explains what affects the cost, then a free quote</td></tr>
+<tr><td><code>/ants-or-termites</code></td><td>is it ants or termites (bridge page)</td><td class="n">—</td><td>Flying ants vs flying termites. Sends termite cases to a phone call, not another site</td></tr>
+<tr><td><code>/ant-pest-control-[area]</code> ×26</td><td>ant pest control [area]</td><td class="n">—</td><td>Every suburb in the area named on the page. Suburb terms: Joondalup, Canning Vale, Wanneroo, Midland</td></tr>
+<tr><td>Blog, later</td><td>indoor ants, Amdro bait vs professional, what gets rid of ants indoors</td><td class="n">—</td><td>From autocomplete and Reddit r/perth. After launch, not before</td></tr>
+</tbody></table></div>
+<p class="meta">Page count: Home, About, Service Areas hub, Contact, Get a Quote, Thank You, FAQ (7 core) + Meet the Team + safety + cost + bridge + 26 areas + 5 legal = <b>43</b>. Fits the blueprint's 40–50.</p>
+
+<h3><span class="gate">GATE 3</span> Structure</h3>
+<div class="tw"><table>
+<thead><tr><th>URL</th><th>Title</th><th>H1</th><th>Schema</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>Keep the live title</td><td>Keep the live H1 (one only)</td><td>LocalBusiness, Service, FAQPage</td></tr>
+<tr><td><code>/ant-pest-control-cost</code></td><td>Ant Pest Control Cost in Perth | [Brand]</td><td>Ant Pest Control Cost in Perth</td><td>Service, FAQPage</td></tr>
+<tr><td><code>/ants-or-termites</code></td><td>Ants or Termites? How to Tell | [Brand]</td><td>Is It Ants or Termites?</td><td>FAQPage</td></tr>
+<tr><td><code>/service-areas</code></td><td>Ant Control Areas in Perth | [Brand]</td><td>Areas We Cover</td><td>LocalBusiness areaServed</td></tr>
+<tr><td><code>/ant-pest-control-swan</code></td><td>Ant Pest Control Swan | [Brand]</td><td>Ant Pest Control in Swan</td><td>Service (areaServed: Swan suburbs)</td></tr>
+<tr><td><code>/contact</code>, <code>/about</code></td><td>Keep live URLs</td><td>Contact Us / About [Brand]</td><td>LocalBusiness</td></tr>
+</tbody></table></div>
+<p><b>Menu:</b> Service Areas dropdown shows the 5 batch 1 areas, then "View all service areas". Homepage "Areas we cover" block links to the hub and batch 1.</p>
+
+<h3><span class="gate">GATE 4</span> Copy</h3>
+<ul>
+<li><b>Homepage:</b> about 3,000 words (blueprint), with booking FAQs and reviews. Remove off-topic pests and claims you can't prove.</li>
+<li><b>Cost page:</b> 800–1,200 words on what changes the price (size of the home, type of ant, how bad it is, inside or outside), with no figures, then a free quote.</li>
+<li><b>Area pages:</b> all 26 go live together; the batch is only the writing order. Batch 1: 600–900 words, deepest copy. Batches 2 and 3: at least 400 words each, all original.</li>
+</ul>
+<div class="chips"><span class="b1">Swan</span><span class="b1">Bayswater</span><span class="b1">Canning</span><span class="b1">Kalamunda</span><span class="b1">Stirling</span><span>+ 7 in batch 2</span><span>+ 14 in batch 3</span></div>
+<p class="meta">26 area pages covering 353 suburbs. Each needs at least 4 of 6: a real job with photo, a review from there, a local fact, coverage details, local questions, links to neighbouring areas.</p>
+
+<h3><span class="gate">GATE 5</span> Build: rebuild in AI Studio, keep what ranks</h3>
+<p>The new site is built in AI Studio. Until it replaces the live one, these problems need fixing, and the new build must not repeat them:</p>
+<div class="tw"><table>
+<thead><tr><th>Issue on the live site</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>4 different phone numbers</td><td>Use [phone] everywhere</td></tr>
+<tr><td>About 30 H1s on the homepage</td><td>One H1, the rest become H2/H3</td></tr>
+<tr><td>Borrowed "Ants Pest Control" name</td><td>New own brand <span class="tag q">VERIFY</span></td></tr>
+<tr><td><code>/home</code> and <code>/blog-page</code> duplicate the homepage</td><td>301 both to <code>/</code></td></tr>
+<tr><td>Empty sitemap and robots.txt, no canonical</td><td>Fill in both, add canonical to every page</td></tr>
+<tr><td>Unproven claims, off-topic pests</td><td>Remove, or prove</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ================= LOCATION ================= -->
+<section class="site sw-loc" id="loc">
+<div class="site-head"><p class="eyebrow">Location-based site · base Applecross</p><h2>applecrosspestcontrol.com.au</h2></div>
+<p>A local all-pests site for Applecross and its 20 nearest suburbs. This one has <b>no research yet</b>, so Gate 1 is real work, not reuse. The suburb list and the Perth-wide demand curve come from the plan.</p>
+<div class="facts">
+<div class="fact"><b>Primary keyword</b><span>pest control applecross</span></div>
+<div class="fact"><b>Tracking number</b><span>[phone]</span></div>
+<div class="fact"><b>Pages at launch</b><span>about 44</span></div>
+<div class="fact"><b>Search peak</b><span>January (Perth-wide)</span></div>
+<div class="fact"><b>All live by</b><span>28 Feb 2027</span></div>
+</div>
+
+<h3><span class="gate">GATE 1</span> Research: what we have, what's missing</h3>
+<div class="cols">
+<div><h4>Have <span class="tag v">VERIFIED</span></h4><ul>
+<li>80 suburbs within 10 km of Applecross, with distances. The nearest 20 get pages.</li>
+<li>"pest control perth" demand curve: 2,900/mo average, January peak 4,400, July–August low 1,600.</li>
+<li>Site is live on GHL with the tracking number.</li>
+</ul></div>
+<div><h4>Missing <span class="tag q">VERIFY</span></h4><ul>
+<li>Volumes for "pest control applecross" and "[service] applecross" (DataForSEO run).</li>
+<li>SERP and Maps top 3 searched from a point in Applecross.</li>
+<li>Which services sell most in Applecross and Melville (aggregate job counts).</li>
+<li>Jobs by suburb, to choose batch 1 and the 8 menu suburbs.</li>
+<li>Real brand name for this site.</li>
+</ul></div>
+</div>
+<div class="call"><b>Do first:</b> run the Applecross keyword and SERP research in the week of 1 Dec. It sets which service pages get written first.</div>
+
+<h3><span class="gate">GATE 2</span> Plan: sitemap and keyword owners</h3>
+<p><b>Positioning:</b> the local pest business for Applecross and the river suburbs. Copy talks about local housing, river foreshore and bushland, not Perth in general. <span class="tag i">INFERRED</span></p>
+<div class="tw"><table>
+<thead><tr><th>Page</th><th>Owns</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>pest control applecross</td><td>About 3,000 words. Services overview, local jobs, reviews, FAQ</td></tr>
+<tr><td><code>/services</code></td><td>pest services applecross</td><td>Hub listing every service, each linking to its page when one exists</td></tr>
+<tr><td>9 service pages</td><td>[service] applecross</td><td>Every service the main site offers (your decision): termite inspection, termite treatment, ants, cockroaches, spiders, rats and mice, bed bugs, fleas, wasps and bees. Each with Applecross jobs and questions</td></tr>
+<tr><td><code>/pest-control-[suburb]</code> ×20</td><td>pest control [suburb]</td><td>The 20 nearest suburbs, all live at launch. Written in batches of 7 / 13</td></tr>
+<tr><td><code>/service-areas</code></td><td>areas hub</td><td>Grouped by distance band, no km shown</td></tr>
+</tbody></table></div>
+<p class="meta">Page count: 7 core + Meet the Team + safety + Services hub + 9 service pages + 20 suburbs + 5 legal = <b>44</b>. The 20 suburb pages match the blueprint's 20–30 location pages.</p>
+
+<h3><span class="gate">GATE 3</span> Structure: suburbs hub (20 suburbs)</h3>
+<p>The hub groups the 20 suburbs by how close they are, without showing kilometres. Suburbs further out can be listed as plain text under "Also serviced", with no page of their own, if you really work there <span class="tag q">VERIFY</span>. The menu shows the 8 busiest suburbs from job data <span class="tag q">VERIFY</span>.</p>
+<div class="tw"><table>
+<thead><tr><th>Band (internal only)</th><th>Hub heading</th><th>Suburbs</th></tr></thead>
+<tbody>
+<tr><td class="n">0–3 km · 5</td><td>Right next door</td><td>Ardross, Mount Pleasant, Alfred Cove, Booragoon, Salter Point</td></tr>
+<tr><td class="n">3–5 km · 15</td><td>Close by</td><td>Manning, Attadale, Brentwood, Myaree, Como, Bull Creek, Rossmoyne, Dalkeith, Winthrop, Karawara, Melville, Bateman, Waterford, Bicton, Crawley</td></tr>
+<tr><td class="n">No page · 3</td><td>Also serviced (plain text)</td><td>Willagee, Nedlands, Shelley: inside 5 km but past the 20-page cap</td></tr>
+
+
+</tbody></table></div>
+
+<h3><span class="gate">GATE 3</span> Suburb radius: a page for every surrounding suburb</h3>
+<p>The site gets one page for each of the <b>20 suburbs nearest Applecross</b>, all live at launch. That covers the whole area around the base, so the site reads as a local business for that patch of Perth. A tighter radius also means each page can carry real local proof.</p>
+<div class="tw"><table>
+<thead><tr><th>Rule</th><th>What it says</th><th>How the site follows it</th></tr></thead>
+<tbody>
+<tr><td>Your decision for all location sites (30 Nov)</td><td>15–20 suburb pages, nearest first: every suburb within 5 km, capped at 20, topped up to 15 if needed</td><td>Applecross has 23 within 5 km, so the nearest 20 get pages, from Ardross (1.2 km) to Crawley (4.9 km)</td></tr>
+<tr><td>Google service-area guidance</td><td>A service area shouldn't reach further than about 2 hours' drive from the base <span class="tag q">VERIFY</span></td><td>5 km is well inside that, so the radius is believable for a local operator</td></tr>
+<tr><td>Google spam policy: doorway pages</td><td>Pages made for each city or region that are near-copies and all lead to the same place count as spam <span class="tag v">VERIFIED</span></td><td>Each suburb page needs original copy and at least 4 of the 6 local elements. A page without them stays noindex</td></tr>
+<tr><td>Google helpful content</td><td>Pages should be written for people, not just to rank</td><td>Each page answers real local questions: housing type, river or bushland pests, what we've treated there</td></tr>
+</tbody></table></div>
+<div class="call"><b>How Google judges a site as local:</b> the number of suburb pages isn't what does it, and there's no trust score for page count. Google looks for proof that a real business works in those suburbs. Each suburb page needs to show:
+<ul>
+<li>a real job there, with a photo;</li>
+<li>reviews that name the suburb;</li>
+<li>the same business name and phone number as the citations;</li>
+<li><code>Service</code> schema with <code>areaServed</code> set to that suburb;</li>
+<li>links to its neighbouring suburbs.</li>
+</ul>
+Thin suburb pages can do more harm than good, so pages with no proof yet stay noindex until they have it.</div>
+
+<h4>How the suburb pages link to each other</h4>
+<ul>
+<li><b>Homepage → suburbs:</b> an "Areas we cover" block with the 8 busiest suburbs and a link to the hub. Body copy links to the 5 "right next door" suburbs with natural anchors ("pest control in Ardross and Mount Pleasant").</li>
+<li><b>Hub → all 20:</b> every suburb listed under its distance group, each one a link.</li>
+<li><b>Suburb → neighbours:</b> each page links to 3–4 neighbouring suburbs inside the copy, not just in a list, e.g. "we also treat homes across the river in Dalkeith". The Gate 3 table shows the distances, but pick the neighbours on a map <span class="tag i">INFERRED</span>.</li>
+<li><b>Suburb → up:</b> one link back to the homepage ("pest control Applecross"), one to the hub, and one to the matching service page when a local job is mentioned.</li>
+<li><b>Service pages → suburbs:</b> 3–5 links to suburbs where that service has real jobs.</li>
+<li><b>Anchors:</b> mix the suburb name, "pest control [suburb]" and natural phrases. No orphan pages: every suburb page gets links from at least 2 other pages. No links to other network sites.</li>
+</ul>
+<p><b>Suburb page parts:</b> title <code>Pest Control [Suburb] | [Brand]</code>, H1 "Pest Control in [Suburb]", <code>Service</code> schema with <code>areaServed</code>, a quote form with hidden field <code>page_suburb=[Suburb]</code>, links to 3–4 neighbouring suburbs.</p>
+
+<h3><span class="gate">GATE 4</span> Copy</h3>
+<ul>
+<li><b>Batch 1 (7 pages, 600–900 words):</b> choose from job data. Until then, the placeholder is the nearest 7 <span class="tag i">INFERRED</span>.</li>
+<li><b>Batch 2 (13):</b> at least 400 words each, all original.</li>
+<li>Each suburb page needs at least 4 of 6 local elements (real job with photo, local review, local fact, coverage details, local questions, nearby links).</li>
+</ul>
+<div class="chips"><span class="b1">Ardross</span><span class="b1">Mount Pleasant</span><span class="b1">Alfred Cove</span><span class="b1">Booragoon</span><span class="b1">Salter Point</span><span class="b1">Manning</span><span class="b1">Attadale</span><span>+ 13 in batch 2</span></div>
+
+<h3><span class="gate">GATE 5</span> Build</h3>
+<ul>
+<li>Build in GHL AI Studio and connect the live domain when it's ready. A suburb page is only published once it passes the 4-of-6 check.</li>
+<li>No new GBP unless there's a real staffed location in Applecross.</li>
+<li>One tracking number: [phone].</li>
+</ul>
+</section>
+
+<!-- ================= TERMITE ================= -->
+<section class="site sw-ter" id="ter">
+<div class="site-head"><p class="eyebrow">Termite-based site · Inspections</p><h2>termiteinspectionperthwa.com.au</h2></div>
+<p>A termite inspection site for all of Perth. It's live, has no ranking data yet, and is the termite pilot. Uses the 30 Nov termite report 3 and the termite template.</p>
+<div class="facts">
+<div class="fact"><b>Primary keyword</b><span>termite inspection perth</span></div>
+<div class="fact"><b>Tracking number</b><span>[phone]</span></div>
+<div class="fact"><b>Pages at launch</b><span>about 45</span></div>
+<div class="fact"><b>Search peak</b><span>March (320)</span></div>
+<div class="fact"><b>All live by</b><span>14 Feb 2027</span></div>
+</div>
+
+<h3><span class="gate">GATE 1</span> Research: what we have, what's missing</h3>
+<div class="cols">
+<div><h4>Have <span class="tag v">VERIFIED</span></h4><ul>
+<li>"termite inspection perth" 170/mo, CPC $15.48, high Ads competition, KD 0. Peak March 320, otherwise 110–170.</li>
+<li>"termite inspection perth wa" 170 grouped. "termite inspection cost perth" 10 ($14.32).</li>
+<li>Sheet: cost and price terms 10–100, "termite inspection and treatment perth", PAA "who is best for termite inspection".</li>
+<li>SERP: Maps has 5 Star Termite &amp; Pest Control and WA Pest Control Perth. Organic #2 is your own <b>termitecontrolperthwa</b> (its <code>/termite-inspection-perth</code> page).</li>
+<li>No usable ranked keywords for this domain yet.</li>
+</ul></div>
+<div><h4>Missing <span class="tag q">VERIFY</span></h4><ul>
+<li>Who does the inspections, their WA pest management licence, and the standard used (AS 3660.2 or AS 4349.3).</li>
+<li>Your report turnaround.</li>
+<li>A real, anonymised sample report.</li>
+<li>Termite jobs by area for batch 1.</li>
+</ul></div>
+</div>
+<div class="call"><b>Decided (30 Nov):</b> each site targets the keyword in its own domain. This site targets "termite inspection perth"; termitecontrolperthwa targets "termite control perth". Once this site is in the top 10, change termitecontrolperthwa's <code>/termite-inspection-perth</code> page to focus on termite control, with your OK.<br>
+Buyer (pre-purchase) inspections stay on prepurchasetermiteinspectionperth. whiteantinspectionperth is a candidate to park.</div>
+
+<h3><span class="gate">GATE 2</span> Plan: sitemap and keyword owners</h3>
+<p><b>Positioning:</b> termite inspections for Perth homeowners: what's checked, how findings are reported, how fast the report arrives, and when to book the next one. <span class="tag i">INFERRED</span> from the report brief.</p>
+<div class="tw"><table>
+<thead><tr><th>Page</th><th>Owns</th><th>Volume</th><th>Also covers</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>termite inspection perth</td><td class="n">170</td><td>termite inspection perth wa (170 grouped); H2 "termite inspection and treatment"; FAQ "how to choose a termite inspector" (PAA)</td></tr>
+<tr><td><code>/termite-inspection-cost</code></td><td>termite inspection cost perth</td><td class="n">10</td><td>termite inspection perth price / cost (10–100). No prices: what the inspection includes and what affects the cost, then a booking</td></tr>
+<tr><td><code>/annual-termite-inspection</code></td><td>annual termite inspection perth</td><td class="n">—</td><td>How often to inspect, booking the next one</td></tr>
+<tr><td><code>/termite-inspection-report</code></td><td>termite inspection report</td><td class="n">—</td><td>Anonymised sample report, turnaround</td></tr>
+<tr><td><code>/found-termites</code></td><td>found termites, what to do</td><td class="n">—</td><td>From the termite template. Don't disturb them, book an inspection</td></tr>
+<tr><td><code>/termite-inspection-[area]</code> ×26</td><td>termite inspection [area]</td><td class="n">—</td><td>Every suburb in the area named on the page</td></tr>
+</tbody></table></div>
+<p class="meta">Page count: 7 core + Meet the Team + safety + 4 sub-pages + 26 areas + 5 legal = <b>44–45</b>. Fits the blueprint's 40–50.</p>
+
+<h3><span class="gate">GATE 3</span> Structure</h3>
+<div class="tw"><table>
+<thead><tr><th>URL</th><th>Title</th><th>H1</th><th>Schema</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>Termite Inspection Perth | Book an Inspection</td><td>Termite Inspection in Perth</td><td>LocalBusiness, Service, FAQPage</td></tr>
+<tr><td><code>/termite-inspection-cost</code></td><td>Termite Inspection Cost in Perth | [Brand]</td><td>Termite Inspection Cost in Perth</td><td>Service, FAQPage</td></tr>
+<tr><td><code>/annual-termite-inspection</code></td><td>Annual Termite Inspection Perth | [Brand]</td><td>Annual Termite Inspections</td><td>Service, FAQPage</td></tr>
+<tr><td><code>/termite-inspection-report</code></td><td>Termite Inspection Report | [Brand]</td><td>What's in Our Inspection Report</td><td>—</td></tr>
+<tr><td><code>/found-termites</code></td><td>Found Termites? What to Do | [Brand]</td><td>Found Termites? What to Do Next</td><td>FAQPage</td></tr>
+<tr><td><code>/termite-inspection-kalamunda</code></td><td>Termite Inspection Kalamunda | [Brand]</td><td>Termite Inspection in Kalamunda</td><td>Service (areaServed)</td></tr>
+</tbody></table></div>
+<p><b>Quote form:</b> a "What do you need?" field (inspection, annual inspection, I've found termites). Homepage FAQs from the report: what the inspection covers, what happens if termites are found, how soon the report arrives.</p>
+
+<h3><span class="gate">GATE 4</span> Copy</h3>
+<ul>
+<li><b>Homepage:</b> about 3,000 words. Areas checked, how findings are reported, report turnaround, next booking.</li>
+<li><b>Sub-pages:</b> 800–1,200 words each, FAQ of 3–4 questions.</li>
+<li><b>Area pages:</b> all 26 go live together. Batch 1 is the hills and Swan, where termite risk is highest. Batches 2 and 3 at least 400 words each.</li>
+<li><b>Sources to cite:</b> WA Health pest management licensing, Healthy WA termite advice, APVMA PubCRIS for any product named. Links to earn later: AEPMA, REIWA.</li>
+<li><b>Wording:</b> only call it an inspection if it's done to the Australian Standard by a licensed inspector. A quick check before treatment is a "treatment assessment". <span class="tag q">VERIFY</span></li>
+</ul>
+<div class="chips"><span class="b1">Kalamunda</span><span class="b1">Mundaring</span><span class="b1">Swan</span><span class="b1">Armadale</span><span class="b1">+1 from job data</span><span>+ 7 in batch 2</span><span>+ 14 in batch 3</span></div>
+<p class="meta">Armadale is my pick for its hills suburbs (Roleystone, Kelmscott, Bedfordale) <span class="tag i">INFERRED</span>.</p>
+
+<h3><span class="gate">GATE 5</span> Build</h3>
+<ul>
+<li>Build in GHL AI Studio. Pages are only published once checked (termite template).</li>
+<li>Before indexing, check that no other network site has the same title or H1 for an area page.</li>
+<li>One tracking number: [phone].</li>
+</ul>
+</section>
+
+<!-- ================= TIMELINE ================= -->
+<section class="shared" id="timeline" style="margin-top:44px">
+<h2>Timeline</h2>
+<p class="lede">Set by each site's search peak: ants and termite inspections peak in March, general pest searches in January. Each site needs to be indexed a few weeks before its peak.</p>
+<div class="tw"><table class="tl">
+<thead><tr><th>When</th><th>Site</th><th>Work</th></tr></thead>
+<tbody>
+<tr><td>1–5 Dec 2026</td><td><span class="pill ant">Ant</span> <span class="pill loc">Loc</span> <span class="pill ter">Ter</span></td><td>Your decisions (below). Aggregate job counts by area and suburb. Applecross Gate 1 research</td></tr>
+<tr><td>8–19 Dec</td><td><span class="pill ant">Ant</span></td><td>Fix the live site (phone numbers, H1s, duplicates, sitemap, canonical). Homepage rewrite, cost page, bridge page</td></tr>
+<tr><td>8–19 Dec</td><td><span class="pill ter">Ter</span></td><td>Gates 2–3. Homepage and 4 sub-pages drafted, noindex</td></tr>
+<tr><td>8–19 Dec</td><td><span class="pill loc">Loc</span></td><td>Gates 2–3 once research is in. Order the 9 service pages and pick batch 1</td></tr>
+<tr><td>5–16 Jan 2027</td><td><span class="pill ant">Ant</span></td><td>Area pages, batch 1 (5), then batches 2 and 3</td></tr>
+<tr><td>5–30 Jan</td><td><span class="pill ter">Ter</span></td><td>Area pages, batches 1–3</td></tr>
+<tr><td>by 31 Jan</td><td><span class="pill ant">Ant</span></td><td>All 43 pages live. Pre-launch checklist, sitemap, request indexing. Citations in the first week</td></tr>
+<tr><td>Jan–Feb</td><td><span class="pill loc">Loc</span></td><td>Homepage, services, then suburb batches 1 (7) and 2 (13)</td></tr>
+<tr><td>by 14 Feb</td><td><span class="pill ter">Ter</span></td><td>All pages live, 2–3 weeks before the March peak. Citations in the first week</td></tr>
+<tr><td>by 28 Feb</td><td><span class="pill loc">Loc</span></td><td>All pages live. Citations in the first week</td></tr>
+<tr><td>Mar–May</td><td><span class="pill ant">Ant</span> <span class="pill ter">Ter</span></td><td>Peak season. Watch rankings and calls weekly. Add real jobs and reviews to area pages</td></tr>
+<tr><td>Apr–May 2027</td><td>All three</td><td>Start the subdomain blogs: 2 posts a month per site, each linking to its main site</td></tr>
+<tr><td>Jun–Sep 2027</td><td>All three</td><td>3–6 month review: what ranks, what converts, which pages to deepen, which blog posts bring visits</td></tr>
+</tbody></table></div>
+
+<h3>Pre-launch checklist (every site)</h3>
+<div class="cols">
+<div><ul>
+<li>One phone number everywhere; a test call reaches you.</li>
+<li>Every CTA, form and the mobile bottom bar work; test form arrives in GHL.</li>
+<li>No leftover <code>[Brand]</code>, <code>[Suburb]</code> or template text.</li>
+<li>One H1 per page; titles unique across this site and the network.</li>
+</ul></div>
+<div><ul>
+<li>Sitemap and robots.txt filled in; canonical on every page.</li>
+<li>Drafts noindex removed only on pages that pass the 4-of-6 check.</li>
+<li>Schema validates; no AggregateRating.</li>
+<li>No link to the main site or other network sites; no the main site's licence number.</li>
+<li>Mobile speed test passed; robots.txt lets Google, Bing and AI crawlers in.</li>
+<li>Analytics and conversion tracking fire for calls, forms and chat.</li>
+<li>Site and sitemap submitted to Google Search Console and Bing Webmaster Tools.</li>
+</ul></div>
+</div>
+<p><b>Profiles in week one:</b> about 15, with exactly the same name, address and phone: a Facebook page, a YouTube channel with one short job video, one press release and Australian directories. Every live profile goes in the <code>sameAs</code> schema list. You create the accounts; I can prepare the details sheet. No new GBP unless you change that rule.</p>
+</section>
+
+<!-- ================= DECISIONS ================= -->
+<section class="shared" id="decisions" style="margin-top:44px">
+<h2>Your decisions</h2>
+<div class="tw"><table>
+<thead><tr><th>Site</th><th>Decision</th><th>My suggestion</th><th>Needed by</th></tr></thead>
+<tbody>
+<tr><td><span class="pill ant">Ant</span></td><td>New brand name, clearly different from "Ants Pest Control Perth"</td><td>A name you can use on a sign and invoices</td><td>5 Dec</td></tr>
+<tr><td><span class="pill loc">Loc</span></td><td>Brand name for the Applecross site</td><td>—</td><td>5 Dec</td></tr>
+<tr><td><span class="pill ter">Ter</span></td><td>Inspector's licence, the standard used, report turnaround</td><td>Only claims you can show</td><td>12 Dec</td></tr>
+<tr><td><span class="pill ter">Ter</span></td><td>5th batch 1 area</td><td>From termite job data</td><td>19 Dec</td></tr>
+<tr><td>All</td><td>Trading name registered for each site, plus the real address it operates from</td><td>The exact same name and address on the site and in directories</td><td>12 Dec</td></tr>
+<tr><td>All</td><td>Technician for each site: first name, photo, WA licence number and years of experience</td><td>Not the main site's licence number</td><td>12 Dec</td></tr>
+<tr><td>All</td><td>Public liability insurance amount</td><td>As shown on the certificate</td><td>12 Dec</td></tr>
+<tr><td>All</td><td>Which of the three sites already has a Google Business Profile, and its exact address</td><td>Use that address everywhere</td><td>12 Dec</td></tr>
+<tr><td>All</td><td>Job counts by area and suburb (aggregate only)</td><td>A simple export: suburb, service, count</td><td>5 Dec</td></tr>
+<tr><td>All</td><td>Confirm in GHL whether a blog can sit at <code>/blog</code> on an AI Studio domain. If yes, use that instead of a subdomain</td><td>/blog if possible, otherwise the subdomain</td><td>Before the first blog</td></tr>
+<tr><td>All</td><td>Who reviews the Privacy, Terms and Complaints text</td><td>A qualified reviewer</td><td>Before launch</td></tr>
+</tbody></table></div>
+<p class="meta">Built from: Microsite Blueprint (framework, site architecture, page types, on-page rules, launch, AU localisation); your pest, location and termite templates; the ant plan; the 30 Nov keyword reports; the network SEO plan. No live sites, GBPs or directories were changed.</p>
+</section>
+</div>
+</body>
+</html>
